@@ -2,7 +2,7 @@
 
 `OptitekProject` is the monorepo for the **optitek** optics research toolkit and its production simulation application.
 
-Current stage: **Phase 4** — CI/release automation is being added; old environments and the old source directories are being retired. Phase 3 (Python 3.13 dev/prod environments, `uv.lock`, wheel build, clean production verification and stale-install rejection) is complete.
+Current stage: **Phase 4 local work complete** — CI/release workflows, changelog, old-environment cleanup and old-directory archive are done. Remote publishing (GitHub repository creation/push) is pending because no new remote repository exists yet. Phase 3 (Python 3.13 dev/prod environments, `uv.lock`, wheel build, clean production verification and stale-install rejection) is complete.
 
 ## Repository layout (current)
 
@@ -75,7 +75,7 @@ See [docs/environments.md](docs/environments.md) for the full environment policy
 .\scripts\verify-prod.ps1 -Recreate -StaleCheck
 ```
 
-The existing conda `optitek` environment and old `.venv_prod` are still untouched; cleanup happens in Phase 4.
+Old conda `optitek`, old `.venv_prod`, and the broken `venv` have been removed; the old `optitek` and `ProdSimuForOptitek` directories were moved to `H:\Huawei Drive\004-Archives\optitek-pre-monorepo-20261216-143458\`.
 
 ## Library status
 

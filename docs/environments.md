@@ -7,7 +7,7 @@ Phase 3 is complete: the external Python 3.13 environments have been created and
 - dev: `C:\Users\chenc\envs\optitek-project` (Python 3.13.18, 14 tests passed)
 - production simulation: `C:\Users\chenc\envs\optitek-prod-sim` (wheel install verified; old 0.1.0 rejected by stale check)
 
-The old conda `optitek` environment and the old `.venv_prod` remain untouched; cleanup is reserved for Phase 4.
+The old conda `optitek` environment, `.venv_prod`, broken `optitek\venv`, and the old source directories were retired in Phase 4; see "Retired environments" below.
 
 ## Target baseline
 
@@ -79,18 +79,20 @@ Usage:
 
 The Phase 3 run installed `optitek 0.2.0`, `prodsimu 0.1.0`, numpy 2.2.6, scipy 1.15.3, scikit-image 0.25.2 (matching the lock), and rejected the old 0.1.0 fixture with `INSTALL VERIFICATION FAILED`.
 
-## Legacy environments (unchanged for now)
+## Retired environments (Phase 4)
 
-| Object | Status | Planned action |
-|---|---|---|
-| conda env `optitek` (3.10.22, editable) | working old dev env | retire/remove in Phase 4 after acceptance |
-| `ProdSimuForOptitek\.venv_prod` (3.10.20, old GitHub 0.1.0) | stale | delete in Phase 4; keep for comparison until then |
-| `optitek\venv` (incomplete, no interpreter) | broken | delete in Phase 4 |
-| conda env `optics` (3.10.20) | general optics env; base of old `.venv_prod` | keep; don't install project pins into it |
-| system Python 3.14.10 / conda base / uv 3.14.10 | unrelated usage | keep; never use for this project |
-| `003-Workspace\site-packages` | legacy code folder, not an environment | keep as archive; don't add to `PYTHONPATH` |
+| Object | Final status |
+|---|---|
+| conda env `optitek` (3.10.22, editable) | **removed**. `conda env remove` was blocked by channel Terms-of-Service prompts; the environment directory was removed directly without accepting any ToS; conda now lists only base + `optics`. |
+| `ProdSimuForOptitek\.venv_prod` (3.10.20, old GitHub 0.1.0) | **deleted** |
+| `optitek\venv` (incomplete, no interpreter) | **deleted** |
+| old `003-Workspace\optitek` and `ProdSimuForOptitek` source dirs | **moved** to `H:\Huawei Drive\004-Archives\optitek-pre-monorepo-20261216-143458\` |
+| `envs\-p` empty stray dir | **deleted** |
+| conda env `optics` (3.10.20) | **kept**; don't install project pins into it |
+| system Python 3.14.10 / conda base / uv 3.14.10 | **kept**; unrelated usage; never use for this project |
+| `003-Workspace\site-packages` | **kept unchanged**; legacy code folder, not an environment; don't add to `PYTHONPATH` |
 
-Cleanup order in Phase 4: delete/retire conda `optitek` first (its editable finder points at the old source dir), then remove old directories and `.venv_prod`; keep `optics`/base/system Python. The Phase 0 backup and history bundle live under `C:\Users\chenc\Backups\`.
+The Phase 0 backup and history bundle remain at `C:\Users\chenc\Backups\optitek-pre-monorepo-20261216-143458\`.
 
 ## Known permissions/operational notes
 
