@@ -2,12 +2,15 @@
 
 `OptitekProject` is the monorepo for the **optitek** optics research toolkit and its production simulation application.
 
-Current stage: **Phase 3 complete** — Python 3.13 dev/prod environments, `uv.lock`, wheel build, clean production verification and stale-install rejection are all in place. Next: **Phase 4** (CI/release, cleanup, archive).
+Current stage: **Phase 4** — CI/release automation is being added; old environments and the old source directories are being retired. Phase 3 (Python 3.13 dev/prod environments, `uv.lock`, wheel build, clean production verification and stale-install rejection) is complete.
 
 ## Repository layout (current)
 
 ```text
 OptitekProject/
+├─ .github/workflows/
+│  ├─ ci.yml                # test (3.13/3.12), build, prod verification
+│  └─ release.yml           # tag -> verify -> GitHub Release bundle
 ├─ optitek-lib/             # library subproject (history preserved)
 │  ├─ optitek/              # Python package (shallow layout, no src/)
 │  │  ├─ __init__.py
@@ -39,6 +42,8 @@ OptitekProject/
 │  ├─ build-wheels.ps1
 │  └─ verify-prod.ps1
 ├─ pyproject.toml           # uv workspace root (virtual; not published)
+├─ uv.lock
+├─ CHANGELOG.md
 ├─ .python-version          # 3.13
 ├─ .gitignore
 └─ LICENSE
@@ -107,6 +112,7 @@ shadow the editable package during `python -c "import optitek"` or
 - [Migration plan and status](docs/migration-plan.md)
 - [Development notes (archived)](docs/development-notes.md)
 - [Roadmap](docs/roadmap.md)
+- [Changelog](CHANGELOG.md)
 
 ## License
 
