@@ -2,7 +2,7 @@
 
 > 初版扫描：2026-12-15；**修订：2026-12-16**（按确认的根目录 `OptitekProject`、浅目录、Python 3.13、外部环境更新）  
 > 范围：`H:\Huawei Drive\003-Workspace\optitek`、`H:\Huawei Drive\003-Workspace\ProdSimuForOptitek` 及其 Python / 系统环境  
-> 状态：**Phase 0–3 已完成；Phase 4 本地工作已完成，远端发布待定**。CI/发布 workflow、CHANGELOG、旧环境清理、旧目录归档已完成（见 5.5）；已添加 `origin` 但推送失败（GitHub 仓库不存在/连接重置），旧 GitHub 仓库尚未归档。
+> 状态：**Phase 0–4 已完成**。CI/发布 workflow、CHANGELOG、旧环境清理、旧目录归档已完成（见 5.5）；已按用户指定将 monorepo 推送到原仓库 `https://github.com/yimencc/optitek`（`main` + `optitek-v0.2.0` + `prodsimu-v0.1.0`），CI/Release workflows 已触发；原仓库 URL 复用为 monorepo，不再另建仓库/归档。
 >
 > 相关官方资料：[Python 版本支持状态](https://devguide.python.org/versions/)、[Python 3.10.22 / 3.10 终止支持公告](https://blog.python.org/2026/10/python-31022-31117/)、[uv Workspaces](https://docs.astral.sh/uv/concepts/projects/workspaces/)、[uv 项目设置（constraint-dependencies）](https://docs.astral.sh/uv/reference/settings/)、[pyproject license 规范](https://packaging.python.org/en/latest/guides/writing-pyproject-toml/#license)。
 
@@ -30,7 +30,7 @@
 3. **两个项目环境都不可直接搬进大项目**：`optitek\venv` 已损坏（无解释器/无 `pyvenv.cfg`）；`.venv_prod` 强依赖 `optics` 环境且内容过期。
 4. **系统默认 Python 3.14 是陷阱**：`python` 命令解析到 3.14.10；现有 numpy/scipy/scikit-image 的固定版本只声明支持到 3.13。
 
-**验证情况**：Phase 0–3 已完成。Phase 0 备份/快照/bundle 与 Phase 1/2 历史/应用见 5.1–5.3；Phase 3 已实际创建 Python 3.13.18 外部开发/生产环境、生成并锁定 19 个包、14 个测试通过、构建 `optitek 0.2.0` / `prodsimu 0.1.0` wheel，并在干净生产 venv 中完成 `--verify-install` 与旧 0.1.0 拒绝检查（见 5.4）。早期原型（`prototype/`，旧布局）的验证记录保留在附录 B。Phase 4（CI/发布/清理/归档）尚未开始。
+**验证情况**：Phase 0–4 已完成。Phase 0 备份/快照/bundle 与 Phase 1/2 历史/应用见 5.1–5.3；Phase 3 已实际创建 Python 3.13.18 外部开发/生产环境、生成并锁定 19 个包、14 个测试通过、构建 `optitek 0.2.0` / `prodsimu 0.1.0` wheel，并在干净生产 venv 中完成 `--verify-install` 与旧 0.1.0 拒绝检查（见 5.4）；Phase 4 已添加 CI/Release、清理旧环境、归档旧目录，并推送到 `yimencc/optitek`（见 5.5）。早期原型（`prototype/`，旧布局）的验证记录保留在附录 B。
 
 ---
 
@@ -208,7 +208,7 @@ OptitekProject/
 - **新建根仓库** `OptitekProject` 作为唯一事实来源；不采用 git submodule（否则仍不是“一个大项目”，锁文件/CI 也会分裂）。
 - **保留 `optitek` 历史**：先在工作树做快照提交，再用 `git subtree add --prefix=optitek H:\...\optitek main` 导入；已在临时仓库验证 `git subtree` 可用（Git 2.53）。
 - **原 `ProdSimuForOptitek` 没有 Git 历史**：作为新的应用子项目 `optitek-sim/` 接入，首个根提交即其初始版本。
-- **旧 `optitek` GitHub 仓库**：保留为归档/镜像；新仓库成为主开发仓库。旧仓库可打 `pre-monorepo` 分支留存快照，然后 Archive；不要继续从旧仓库 `pip install git+...` 作为生产来源。
+- **复用旧 `optitek` GitHub 仓库（用户确认）**：`https://github.com/yimencc/optitek` 继续作为新 monorepo 的远端；`main` 从旧 `23911c9` 快进到 monorepo 提交，历史完整保留；不另建 `OptitekProject` 仓库、不归档旧仓库。旧的未加 subdirectory 的 `git+...` 安装链接现在指向 monorepo 根，应改用 release wheel 或 `@optitek-v0.2.0#subdirectory=optitek-lib`。
 - **标签**：库与应用独立版本，建议 `optitek-v0.2.0`、`prodsimu-v0.1.0`；发布时从根仓库构建对应 wheel，并附在 GitHub Release。
 - **历史回滚点**：迁移前的 `git bundle`、工作树备份和旧仓库/旧环境至少保留到新流程验收通过。
 
@@ -544,14 +544,13 @@ jobs:
 
 - **推荐**：库发布 wheel/sdist（GitHub Release 或私有/PyPI）；生产模拟从 `artifacts\dist` 或 Release 安装指定版本 wheel。
 - 发布目标建议先定 **GitHub Release**（内部/个人使用足够）；审查时查询 PyPI 上 `optitek`、`prodsimu` 均未占用（404），若要走 PyPI，发布前再次确认名称并配置 Trusted Publishing；私有索引亦可。无论哪种，生产验收都以 wheel + lock 导出的 constraints 为准。
-- 不再把 `pip install git+https://github.com/yimencc/optitek.git` 当作生产安装方式（旧仓库内容滞后、不可复现、无轮子元数据保证）。如必须 Git 安装，使用新仓库固定 tag + 子目录：
+- 不再把裸 `pip install git+https://github.com/yimencc/optitek.git` 当作生产安装方式；现在该 URL 指向 monorepo 根。如必须 Git 安装，使用固定 tag + 子目录：
   ```text
-  pip install "git+https://github.com/yimencc/OptitekProject.git@optitek-v0.2.0#subdirectory=optitek"
+  pip install "git+https://github.com/yimencc/optitek.git@optitek-v0.2.0#subdirectory=optitek-lib"
   ```
   但生产验收仍以 wheel 为准。
 - 标签：`optitek-v0.2.0`、`prodsimu-v0.1.0`；版本由包内 `version` 管理，tag 与之对应。
-- 远端治理：新建 `OptitekProject` 仓库后启用 `main` 分支保护（PR/CI）、明确谁可打 release tag；旧 `optitek` 仓库设为只读/归档。
-- 旧仓库 `yimencc/optitek`：Archive 或保留只读；README 写“已迁移到 OptitekProject”；旧安装链接不删除也无妨，但不再作为发布源。
+- 远端使用既有 `https://github.com/yimencc/optitek`（用户确认）；不新建仓库、不归档。建议在该仓库启用 `main` 分支保护（PR/CI）、明确 release tag 权限；`release.yml` 监听 `optitek-v*` / `prodsimu-v*`。
 
 ---
 
@@ -688,7 +687,7 @@ git clone "$backup\optitek-history.bundle" "$backup\bundle-verify"   # 验证备
 - **提交**：`6e5613a` `feat(phase3): lock workspace and add production verification`（8 files, +512/-14；含 `uv.lock`、`scripts\verify-prod.ps1`、`build-wheels.ps1` 修正、测试 cwd 修正、README/docs 更新）；后续 `docs: record Phase 3 completion` 提交本记录与 `docs/migration-plan.md`。
 - **Phase 3 结构修正（命名空间冲突）**：`git mv optitek optitek-lib`，包名/版本/历史不变；根 `pyproject.toml` 的 `members`、`testpaths`、`uv.lock` 中的 editable 路径同步更新；`uv lock` 重新生成（19 packages）；实测仓库根 `python -c "import optitek"` 与 `python -m prodsimu` 均正常、14 tests passed、`verify-prod.ps1 -Recreate -StaleCheck` 仍退出 0。提交：`7c7c259` `refactor(phase3): rename library subproject to optitek-lib`（13 files, +19/-22）。Phase 1/2 记录中的路径已按最终布局写成 `optitek-lib/`；历史提交 `38be368` 的消息仍是 `Add 'optitek/'`，由 `7c7c259` 完成重命名。
 
-### 5.5 Phase 4 执行记录（2026-12-23，本地完成；远端待定）
+### 5.5 Phase 4 执行记录（2026-12-23 完成）
 
 - **CI / 发布自动化**：
   - `.github/workflows/ci.yml`：`test` 矩阵（Python 3.13/3.12）调用 `scripts\bootstrap.ps1` + `scripts\build-wheels.ps1`；`prod-verify` job 调用 `scripts\verify-prod.ps1 -Recreate -StaleCheck`；
@@ -707,11 +706,12 @@ git clone "$backup\optitek-history.bundle" "$backup\bundle-verify"   # 验证备
   - `scripts\run.ps1 pytest -q`：**14 passed**；
   - `C:\Users\chenc\envs\optitek-prod-sim\Scripts\python.exe -m prodsimu --verify-install`：**INSTALL VERIFIED**；
   - dev/prod 环境均仍为 Python 3.13.18；旧源目录移除未影响新仓库。
-- **远端 / 标签 / 旧 GitHub 仓库（待定）**：
-  - 本机未安装 `gh`；GitHub 凭据/仓库创建未验证；
-  - 已添加 `origin = https://github.com/yimencc/OptitekProject.git`；`ls-remote` 返回 `Repository not found`（新仓库尚未创建）；`git push -u origin main`（绕过失效代理）失败：`Recv failure: Connection was reset`；
-  - 旧仓库 `yimencc/optitek` 的远端探测在当前离线代理配置下超时，未归档；
-  - 尚未推送、未创建远端 Release；本地 tag `optitek-v0.2.0`、`prodsimu-v0.1.0` 在最终提交上创建（仅本地）；需创建 GitHub 仓库/凭据后推送 `main` + tags 并归档旧仓库。
+- **远端 / 标签 / 仓库（已完成）**：
+  - 用户指定复用原仓库 `https://github.com/yimencc/optitek`（其默认分支为 `main`，公开仓库）；`origin` 已从临时的 `OptitekProject.git` 改回该 URL；不再新建、不归档原仓库；
+  - 直接绕过失效代理推送成功：`23911c9..747f3e4 main -> main`（fast-forward，旧历史保留）；`optitek-v0.2.0`、`prodsimu-v0.1.0` 标签已推送；
+  - 远端 `main` / tags 经 `git ls-remote` 核对：`refs/heads/main` = `747f3e4`，两个 tag 均指向 `747f3e4`；
+  - 推送后 GitHub Actions 已触发：CI run `51274149191`（main），Release run `51274170840`（optitek-v0.2.0）、`51274171314`（prodsimu-v0.1.0）；Actions 状态以 GitHub 为准（验收时点：in_progress）；
+  - 原仓库 URL 的旧 `git+...` 安装链接现在指向 monorepo 根；README/CHANGELOG 已注明改用 release wheel 或 `@optitek-v0.2.0#subdirectory=optitek-lib`。
 
 
 ### Phase 1：建立根仓库并导入 `optitek` 历史
@@ -829,7 +829,7 @@ uv pip install --python $py `
 
 ### 6.1 迁移验收门禁
 
-> 当前状态：Phase 0–3 的构建、环境、生产验收与历史迁移项已完成（证据见 5.1–5.4 与 6.2）；Phase 4 的 CI/发布 workflow、旧环境清理、旧目录归档已完成（5.5）；仅远端仓库创建/推送与旧 GitHub 仓库归档待定。
+> 当前状态：Phase 0–4 的构建、环境、生产验收、历史迁移、CI/发布 workflow、清理归档与远端推送已完成（证据见 5.1–5.5 与 6.2）；GitHub Actions 的 CI/Release 运行结果以 GitHub 页面为准。
 
 - [ ] **历史与备份**：`optitek-history.bundle` 可克隆（已 `bundle verify` + 试克隆）；旧 `optitek` 4 个提交 + 快照提交出现在新仓库 `optitek` 历史中；旧工作树改动已快照；备份有本地 C: 副本。
 - [ ] **仓库结构**：根 workspace 可 `uv sync --all-packages --locked`；`optitek` 与 `prodsimu` 均有 `pyproject.toml`；无嵌套 `.git`。
@@ -910,9 +910,9 @@ uv pip install --python $py `
 | 环境 | 外部环境（已创建）：开发 `C:\Users\chenc\envs\optitek-project`；生产模拟 `C:\Users\chenc\envs\optitek-prod-sim` |
 | 布局 | 浅布局：`OptitekProject/optitek-lib/optitek/`、`OptitekProject/optitek-sim/prodsimu/`；不设 `packages/`、`apps/`、`src/` |
 | 依赖策略 | 迁移期保留现有版本（uv constraints + lock）；生产用 lock 导出的 constraints |
-| Git | `git subtree` 保留 `optitek` 历史；旧仓库归档 |
+| Git | `git subtree` 保留 `optitek` 历史；复用原仓库 `https://github.com/yimencc/optitek`（`main` + tags 已推送） |
 | 发布/CI 默认 | 先 GitHub Release；先 Windows-only CI；`main` 保护 + tag 权限 |
-| 当前执行范围 | **Phase 0–4 本地工作已完成**；远端仓库/推送与旧 GitHub 归档待定 |
+| 当前执行范围 | **Phase 0–4 已完成**；GitHub Actions 运行结果待确认（已触发） |
 
 ### 8.2 当前状态
 
@@ -921,16 +921,16 @@ uv pip install --python $py `
 - Phase 2 已完成：`optitek-sim/` 应用接入（`prodsimu` 0.1.0、CLI、`main.py` shim、5 个测试、stale fixture）；根 workspace members/testpaths 更新。详见 5.3。
 - Phase 3 已完成：Python 3.13.18 外部 dev/prod 环境；`uv.lock`（41,046B）；`uv sync` 19 包；14 tests passed；`scripts\verify-prod.ps1` 加入并执行 `-Recreate -StaleCheck`（退出 0）；干净 prod venv 安装 11 包，`--verify-install` 通过；旧式 0.1.0 被拒绝；库目录重命名为 `optitek-lib/` 后重新验证全部通过。详见 5.4。
 - Phase 3 代码/锁/脚本/README/docs 已提交为 `6e5613a`，库目录重命名提交为 `7c7c259`；本记录与 `docs/migration-plan.md` 随 `docs: record Phase 3 completion` 提交；根仓库仍无远端、未推送。
-- Phase 4 本地完成：CI/release workflows、CHANGELOG、旧环境清理（conda `optitek`、`envs\-p`、`.venv_prod`、坏 `venv`）、旧目录归档到 `H:\Huawei Drive\004-Archives\optitek-pre-monorepo-20261216-143458\`；清理后 14 tests passed、prod `--verify-install` 仍通过。详见 5.5。
-- **待定**：新 GitHub 仓库 `yimencc/OptitekProject` 尚不存在（`ls-remote` 返回 Repository not found）、本机无 `gh`；已添加 `origin`，但 `git push` 失败（连接重置）；未推送、未创建远端 Release；本地 tag 在最终提交创建；旧 GitHub 仓库未归档。
+- Phase 4 完成：CI/release workflows、CHANGELOG、旧环境清理（conda `optitek`、`envs\-p`、`.venv_prod`、坏 `venv`）、旧目录归档到 `H:\Huawei Drive\004-Archives\optitek-pre-monorepo-20261216-143458\`；清理后 14 tests passed、prod `--verify-install` 仍通过。详见 5.5。
+- 远端完成：按用户指定复用 `https://github.com/yimencc/optitek`；`main` 快进到 `747f3e4` 并推送；`optitek-v0.2.0`、`prodsimu-v0.1.0` 标签已推送；CI 与两个 Release workflow 已触发（运行中/以 GitHub 为准）；旧仓库 URL 继续作为 monorepo 仓库，不再另建/归档。
 
 ### 8.3 下一步（待确认）
 
-1. 核对 5.5 的 Phase 4 本地结果（CI/release workflow、清理清单、归档路径、清理后测试）。
-2. **远端待你操作**：在 GitHub 创建空仓库 `yimencc/OptitekProject`（或提供目标 URL），并配置可用凭据/代理；随后推送 `main` 与本地 tag `optitek-v0.2.0` / `prodsimu-v0.1.0`、创建 Release；归档旧 `yimencc/optitek` 仓库。
-3. 旧环境已清理；`site-packages` 保持未动；备份与历史 bundle 仍在 `C:\Users\chenc\Backups\`。
+1. 核对 5.5 的 Phase 4 结果（CI/release workflow、清理清单、归档路径、远端 refs）。
+2. **在 GitHub 上确认**：`main` 的 CI 运行及两个 tag 对应 Release workflow 的最终结论；若 Release workflow 失败，按 Actions 日志修复后重跑（本地构建/验收已通过）。
+3. 建议在仓库设置中启用 `main` 分支保护（PR/CI）；旧环境已清理；`site-packages` 保持未动；备份与历史 bundle 仍在 `C:\Users\chenc\Backups\`。
 
-> 本方案已在会话工作区做了验证原型（`prototype/`，旧布局），并完成了旧环境/旧代码的拒绝验证。当前为 **Phase 4 本地完成、远端发布待定**状态：需要创建/提供 GitHub 远端仓库后完成 push、tag 与 Release。
+> 本方案已在会话工作区做了验证原型（`prototype/`，旧布局），并完成了旧环境/旧代码的拒绝验证。当前 **Phase 0–4 已完成**：monorepo 已推送到 `https://github.com/yimencc/optitek`，`main` 与两个 tag 已同步；CI/Release workflow 的运行结论以 GitHub Actions 页面为准。
 
 ---
 

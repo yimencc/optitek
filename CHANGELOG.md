@@ -49,3 +49,14 @@ Artifacts are built by `scripts/build-wheels.ps1` into `artifacts/dist/`:
 
 Tags: `optitek-v0.2.0`, `prodsimu-v0.1.0`. The release workflow publishes the
 compatible bundle (both distributions + constraints) for either tag.
+
+Repository: https://github.com/yimencc/optitek (`main` = monorepo).
+
+Git install for the library (pin tag + subdirectory):
+
+```text
+pip install "git+https://github.com/yimencc/optitek.git@optitek-v0.2.0#subdirectory=optitek-lib"
+```
+
+The old unscoped `git+https://github.com/yimencc/optitek.git` URL now points at
+the monorepo root; use the release wheel or the pinned subdirectory URL above.
