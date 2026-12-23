@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prodsimu"
+version = "0.1.0"
+description = "Production simulation application built on optitek"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = ["optitek>=0.2.0,<0.3"]
+
+[project.scripts]
+prodsimu = "prodsimu.cli:main"
+
+[tool.uv.sources]
+optitek = { workspace = true }
+
+[tool.setuptools]
+# Shallow layout: the project root directly contains the Python package `prodsimu/`.
+# Tests and the compatibility shim `main.py` are not included in the wheel.
+packages = ["prodsimu"]

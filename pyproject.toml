@@ -1,11 +1,10 @@
 # OptitekProject workspace root.
 # This is a virtual project: nothing is published from here.
 #
-# Phase 1: only the library is in the workspace.
-# Phase 2 will add "optitek-sim" to members and "optitek-sim/tests" to testpaths.
+# Phase 2: library + production simulation application.
 
 [tool.uv.workspace]
-members = ["optitek"]
+members = ["optitek", "optitek-sim"]
 
 [dependency-groups]
 dev = ["pytest>=9,<10", "build>=1.5,<2", "setuptools>=77,<85"]
@@ -27,5 +26,5 @@ constraint-dependencies = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["optitek/tests"]
+testpaths = ["optitek/tests", "optitek-sim/tests"]
 addopts = "-ra"

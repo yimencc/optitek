@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 1 is complete and did **not** create or modify environments. The new Python 3.13 environment is created in Phase 3. The old conda `optitek` environment and the old `.venv_prod` remain untouched until production acceptance passes.
+Phase 1 and Phase 2 are complete and did **not** create or modify environments. The new Python 3.13 environment is created in Phase 3. The old conda `optitek` environment and the old `.venv_prod` remain untouched until production acceptance passes.
 
 ## Target baseline
 
@@ -59,7 +59,7 @@ Use the wrappers:
 .\scripts\build-wheels.ps1
 ```
 
-The production verification script (`scripts\verify-prod.ps1`) is added with the application in Phase 2/3. It must:
+The production verification script (`scripts\verify-prod.ps1`) is added in Phase 3. It must:
 
 1. install the two local wheels with `--constraint artifacts\dist\constraints.txt`;
 2. run `prodsimu --verify-install`;

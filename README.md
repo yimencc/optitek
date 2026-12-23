@@ -2,7 +2,7 @@
 
 `OptitekProject` is the monorepo for the **optitek** optics research toolkit and its production simulation application.
 
-Current stage: **Phase 1 complete** — the `optitek` library has been imported with its Git history, docs and packaging are in place. Next: **Phase 2** (add `optitek-sim/`); the Python 3.13 environment is created in Phase 3.
+Current stage: **Phase 2 complete** — the `optitek` library and the `optitek-sim/` application are both in the workspace. Next: **Phase 3** (Python 3.13 environment, `uv.lock`, build, production verification).
 
 ## Repository layout (current)
 
@@ -16,6 +16,16 @@ OptitekProject/
 │  ├─ pyproject.toml
 │  ├─ README.md
 │  └─ LICENSE
+├─ optitek-sim/             # production simulation app (package/command: prodsimu)
+│  ├─ prodsimu/             # Python package
+│  │  ├─ __init__.py
+│  │  ├─ __main__.py
+│  │  └─ cli.py
+│  ├─ tests/
+│  │  └─ fixtures/stale_optitek/
+│  ├─ main.py               # source-only compatibility shim
+│  ├─ pyproject.toml
+│  └─ README.md
 ├─ docs/
 │  ├─ architecture.md
 │  ├─ environments.md
@@ -31,12 +41,6 @@ OptitekProject/
 ├─ .python-version          # 3.13
 ├─ .gitignore
 └─ LICENSE
-```
-
-Phase 2 will add:
-
-```text
-optitek-sim/                # production simulation app (package/command: prodsimu)
 ```
 
 ## Environment
@@ -71,6 +75,21 @@ The new Python environment has **not** been created yet; these commands are prep
 `load_tif`, `dump_tif`, `load_png`, `dump_png`, `_load_core`, `_dump_core`
 
 `optitek.io` imports `numpy` and `scikit-image`; the runtime dependencies are declared in `optitek/pyproject.toml`.
+
+## Application status
+
+`prodsimu` is at **0.1.0** in `optitek-sim/` and depends on `optitek>=0.2.0,<0.3`.
+
+```powershell
+# From optitek-sim/ after the Phase 3 environment exists:
+python -m prodsimu                  # smoke: checks optitek API and calls stubs
+python -m prodsimu --verify-install # production wheel check (expected to fail in dev)
+```
+
+`main.py` keeps the old `python main.py` source workflow; installed environments
+use the `prodsimu` console script. `--verify-install` requires both packages to
+be wheel-installed from the active environment's `site-packages` and rejects the
+old 0.1.0 `optitek` API shape.
 
 ## Documentation
 
