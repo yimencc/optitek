@@ -8,7 +8,7 @@ Current stage: **Phase 3 complete** — Python 3.13 dev/prod environments, `uv.l
 
 ```text
 OptitekProject/
-├─ optitek/                 # library subproject (history preserved)
+├─ optitek-lib/             # library subproject (history preserved)
 │  ├─ optitek/              # Python package (shallow layout, no src/)
 │  │  ├─ __init__.py
 │  │  └─ io.py
@@ -95,11 +95,10 @@ use the `prodsimu` console script. `--verify-install` requires both packages to
 be wheel-installed from the active environment's `site-packages` and rejects the
 old 0.1.0 `optitek` API shape.
 
-> Editable-dev caveat: run `python -m prodsimu` from `optitek-sim/`, or use
-> `.\scripts\run.ps1 prodsimu`. From the repository root, Python may see the
-> `optitek/` subproject directory as a namespace package before the editable
-> library. Installed wheel/production environments (including the verification
-> script, which runs from `artifacts/`) are unaffected.
+The library subproject directory is `optitek-lib/` (package name remains
+`optitek`), so the repository root contains no `optitek/` directory that could
+shadow the editable package during `python -c "import optitek"` or
+`python -m prodsimu`.
 
 ## Documentation
 

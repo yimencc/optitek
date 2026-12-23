@@ -1,6 +1,6 @@
 # optitek-sim
 
-Production simulation application for [`optitek`](../optitek/README.md).
+Production simulation application for [`optitek`](../optitek-lib/README.md).
 
 - Repository directory: `optitek-sim/`
 - Python package / console command: **`prodsimu`**
@@ -24,11 +24,10 @@ prodsimu
 prodsimu --verify-install
 ```
 
-> **Editable-dev caveat:** run `python -m prodsimu` from `optitek-sim/` (or use
-> `uv run prodsimu` / `scripts\run.ps1 prodsimu`). Running `python -m prodsimu`
-> from the repository root can pick up the root's `optitek/` subproject
-> directory as a namespace package ahead of the installed editable library.
-> This does not affect installed wheel/production environments.
+> The library subproject directory is `optitek-lib/` (package name `optitek`),
+> so the repository root has no `optitek/` directory to shadow imports. You can
+> run `python -m prodsimu` from `optitek-sim/`, or use `uv run prodsimu` /
+> `scripts\run.ps1 prodsimu` from the root.
 
 ## Modes
 

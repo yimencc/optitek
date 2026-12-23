@@ -4,7 +4,7 @@
 # Phase 2: library + production simulation application.
 
 [tool.uv.workspace]
-members = ["optitek", "optitek-sim"]
+members = ["optitek-lib", "optitek-sim"]
 
 [dependency-groups]
 dev = ["pytest>=9,<10", "build>=1.5,<2", "setuptools>=77,<85"]
@@ -26,5 +26,5 @@ constraint-dependencies = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["optitek/tests", "optitek-sim/tests"]
+testpaths = ["optitek-lib/tests", "optitek-sim/tests"]
 addopts = "-ra"

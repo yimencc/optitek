@@ -133,7 +133,7 @@ wheels = [
 [[package]]
 name = "optitek"
 version = "0.2.0"
-source = { editable = "optitek" }
+source = { editable = "optitek-lib" }
 dependencies = [
     { name = "numpy" },
     { name = "scikit-image" },
@@ -201,7 +201,7 @@ dependencies = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "optitek", editable = "optitek" }]
+requires-dist = [{ name = "optitek", editable = "optitek-lib" }]
 
 [[package]]
 name = "pygments"
