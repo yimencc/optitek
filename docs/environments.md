@@ -2,7 +2,12 @@
 
 ## Status
 
-Phase 1 and Phase 2 are complete and did **not** create or modify environments. The new Python 3.13 environment is created in Phase 3. The old conda `optitek` environment and the old `.venv_prod` remain untouched until production acceptance passes.
+Phase 3 is complete: the external Python 3.13 environments have been created and verified:
+
+- dev: `C:\Users\chenc\envs\optitek-project` (Python 3.13.18, 14 tests passed)
+- production simulation: `C:\Users\chenc\envs\optitek-prod-sim` (wheel install verified; old 0.1.0 rejected by stale check)
+
+The old conda `optitek` environment and the old `.venv_prod` remain untouched; cleanup is reserved for Phase 4.
 
 ## Target baseline
 
@@ -12,7 +17,7 @@ Phase 1 and Phase 2 are complete and did **not** create or modify environments. 
 | Package manager / workspace | uv 0.13.9 (or compatible) |
 | Dev environment | `C:\Users\chenc\envs\optitek-project` |
 | Production simulation environment | `C:\Users\chenc\envs\optitek-prod-sim` |
-| Workspace lockfile | `uv.lock` (generated/committed in Phase 3) |
+| Workspace lockfile | `uv.lock` (generated and committed in Phase 3) |
 | Source of Python 3.13 | uv-managed CPython (`uv python install 3.13`) |
 
 Why not the current defaults?
@@ -59,12 +64,20 @@ Use the wrappers:
 .\scripts\build-wheels.ps1
 ```
 
-The production verification script (`scripts\verify-prod.ps1`) is added in Phase 3. It must:
+The production verification script (`scripts\verify-prod.ps1`) now exists. It:
 
 1. install the two local wheels with `--constraint artifacts\dist\constraints.txt`;
 2. run `prodsimu --verify-install`;
 3. verify `optitek.__file__` is under the prod venv `site-packages`;
 4. run the stale-install negative check (`-StaleCheck`).
+
+Usage:
+
+```powershell
+.\scripts\verify-prod.ps1 -Recreate -StaleCheck
+```
+
+The Phase 3 run installed `optitek 0.2.0`, `prodsimu 0.1.0`, numpy 2.2.6, scipy 1.15.3, scikit-image 0.25.2 (matching the lock), and rejected the old 0.1.0 fixture with `INSTALL VERIFICATION FAILED`.
 
 ## Legacy environments (unchanged for now)
 
@@ -84,3 +97,4 @@ Cleanup order in Phase 4: delete/retire conda `optitek` first (its editable find
 - Huawei Drive sync can leave stale files/permissions (e.g. `.git/COMMIT_EDITMSG` once blocked a commit until removed). Git operations should be done when sync is idle; backups are kept on local C:.
 - Keep `uv.lock` committed; production dependencies must be constrained from the lock (`uv export --frozen --no-dev --no-emit-workspace --no-hashes`).
 - The old `.venv_prod` depends on `envs\optics` via `pyvenv.cfg`; it is not a self-contained production environment.
+- **Editable-dev namespace caveat**: because the root contains the `optitek/` library subproject directory, `python -m prodsimu` from the repository root in an editable dev environment can resolve `optitek` to that directory as a namespace package. Run `python -m prodsimu` from `optitek-sim/`, use `scripts\run.ps1 prodsimu` / `uv run prodsimu`, or rely on installed wheel environments. Production verification runs the CLI from `artifacts/`.

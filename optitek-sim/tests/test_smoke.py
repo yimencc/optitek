@@ -20,11 +20,16 @@ except ModuleNotFoundError:  # Python < 3.11, only needed for a mixed-env local 
 
 
 def _run_module(*args: str) -> subprocess.CompletedProcess[str]:
+    # Run from the app subproject root, not the workspace root: in an editable
+    # dev environment the root's `optitek/` subproject directory can otherwise
+    # be picked up as a namespace package ahead of the installed library.
+    app_root = Path(__file__).resolve().parents[1]
     return subprocess.run(
         [sys.executable, "-m", "prodsimu", *args],
         capture_output=True,
         text=True,
         check=False,
+        cwd=app_root,
     )
 
 

@@ -2,7 +2,7 @@
 
 `OptitekProject` is the monorepo for the **optitek** optics research toolkit and its production simulation application.
 
-Current stage: **Phase 2 complete** — the `optitek` library and the `optitek-sim/` application are both in the workspace. Next: **Phase 3** (Python 3.13 environment, `uv.lock`, build, production verification).
+Current stage: **Phase 3 complete** — Python 3.13 dev/prod environments, `uv.lock`, wheel build, clean production verification and stale-install rejection are all in place. Next: **Phase 4** (CI/release, cleanup, archive).
 
 ## Repository layout (current)
 
@@ -36,7 +36,8 @@ OptitekProject/
 │  ├─ use-env.ps1
 │  ├─ run.ps1
 │  ├─ bootstrap.ps1
-│  └─ build-wheels.ps1
+│  ├─ build-wheels.ps1
+│  └─ verify-prod.ps1
 ├─ pyproject.toml           # uv workspace root (virtual; not published)
 ├─ .python-version          # 3.13
 ├─ .gitignore
@@ -49,11 +50,11 @@ OptitekProject/
 - Environments live outside the sync drive:
   - dev: `C:\Users\chenc\envs\optitek-project`
   - prod-sim: `C:\Users\chenc\envs\optitek-prod-sim`
-- The workspace uses **uv**; `uv.lock` will be generated and committed in Phase 3.
+- The workspace uses **uv**; `uv.lock` is generated and committed. The Python 3.13 dev/prod environments already exist at the paths above.
 
 See [docs/environments.md](docs/environments.md) for the full environment policy and [docs/migration-plan.md](docs/migration-plan.md) for the migration plan and current phase status.
 
-## Quick start (after Phase 3 environment setup)
+## Quick start
 
 ```powershell
 # From the repository root; sets UV_PROJECT_ENVIRONMENT and syncs/ tests
@@ -64,9 +65,12 @@ See [docs/environments.md](docs/environments.md) for the full environment policy
 
 # Build wheels + export lock-derived constraints
 .\scripts\build-wheels.ps1
+
+# Full clean production verification (wheels + constraints + stale check)
+.\scripts\verify-prod.ps1 -Recreate -StaleCheck
 ```
 
-The new Python environment has **not** been created yet; these commands are prepared for Phase 3. The existing conda `optitek` environment and `.venv_prod` are left untouched until acceptance.
+The existing conda `optitek` environment and old `.venv_prod` are still untouched; cleanup happens in Phase 4.
 
 ## Library status
 
@@ -81,7 +85,7 @@ The new Python environment has **not** been created yet; these commands are prep
 `prodsimu` is at **0.1.0** in `optitek-sim/` and depends on `optitek>=0.2.0,<0.3`.
 
 ```powershell
-# From optitek-sim/ after the Phase 3 environment exists:
+# From optitek-sim/:
 python -m prodsimu                  # smoke: checks optitek API and calls stubs
 python -m prodsimu --verify-install # production wheel check (expected to fail in dev)
 ```
@@ -90,6 +94,12 @@ python -m prodsimu --verify-install # production wheel check (expected to fail i
 use the `prodsimu` console script. `--verify-install` requires both packages to
 be wheel-installed from the active environment's `site-packages` and rejects the
 old 0.1.0 `optitek` API shape.
+
+> Editable-dev caveat: run `python -m prodsimu` from `optitek-sim/`, or use
+> `.\scripts\run.ps1 prodsimu`. From the repository root, Python may see the
+> `optitek/` subproject directory as a namespace package before the editable
+> library. Installed wheel/production environments (including the verification
+> script, which runs from `artifacts/`) are unaffected.
 
 ## Documentation
 

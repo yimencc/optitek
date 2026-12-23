@@ -12,6 +12,7 @@ Production simulation application for [`optitek`](../optitek/README.md).
 Source directory (development or source-only run):
 
 ```powershell
+# from optitek-sim/
 python main.py
 python -m prodsimu
 ```
@@ -22,6 +23,12 @@ Installed wheel (production simulation):
 prodsimu
 prodsimu --verify-install
 ```
+
+> **Editable-dev caveat:** run `python -m prodsimu` from `optitek-sim/` (or use
+> `uv run prodsimu` / `scripts\run.ps1 prodsimu`). Running `python -m prodsimu`
+> from the repository root can pick up the root's `optitek/` subproject
+> directory as a namespace package ahead of the installed editable library.
+> This does not affect installed wheel/production environments.
 
 ## Modes
 
@@ -51,7 +58,19 @@ for the clean production-simulation venv created in Phase 3.
 
 ## Environment
 
-No new environment exists yet. See the repository-level
+The Phase 3 external Python 3.13 environments now exist:
+
+- dev: `C:\Users\chenc\envs\optitek-project`
+- production simulation: `C:\Users\chenc\envs\optitek-prod-sim`
+
+Run the full local production check from the repository root:
+
+```powershell
+.\scripts\verify-prod.ps1 -Recreate -StaleCheck
+```
+
+This rebuilds wheels, exports lock-derived constraints, creates a clean prod
+venv, installs the local wheels, runs `prodsimu --verify-install`, and verifies
+that the old 0.1.0 fixture is rejected. See
 [`docs/environments.md`](../docs/environments.md) and
-[`docs/migration-plan.md`](../docs/migration-plan.md); the final target is
-Python 3.13 with an external uv environment.
+[`docs/migration-plan.md`](../docs/migration-plan.md).
