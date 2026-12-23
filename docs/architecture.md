@@ -66,6 +66,6 @@ OptitekProject/
 - Phase 1: **complete** — root repository, `optitek` imported with history, docs and scripts prepared.
 - Phase 2: **complete** — `optitek-sim/` added with the `prodsimu` package, CLI, `main.py` shim, tests, and stale fixture; workspace members/testpaths updated. No new environment, no cleanup yet.
 - Phase 3: **complete** — Python 3.13 dev/prod environments, `uv.lock`, 14 tests passing, wheels built, clean production verification passed, stale 0.1.0 rejected. Library subproject directory renamed to `optitek-lib/` to avoid root namespace shadowing.
-- Phase 4: **complete** — CI/release workflows (`ci.yml`, `release.yml`), changelog, old-environment retirement and old-directory archive done. Monorepo pushed to the existing `https://github.com/yimencc/optitek` repository (`main`, `optitek-v0.2.0`, `prodsimu-v0.1.0`); the old repository URL is now the monorepo.
+- Phase 4: **complete** — CI/release workflows (`ci.yml`, `release.yml`), changelog, old-environment retirement and old-directory archive done. Monorepo pushed to the existing `https://github.com/yimencc/optitek` repository (`main`, `optitek-v0.2.0`, `prodsimu-v0.1.0`); CI and both Release workflows succeeded and published the wheels/sdists/constraints; the old repository URL is now the monorepo.
 
 See [migration-plan.md](migration-plan.md) for detailed commands, evidence, and acceptance gates.

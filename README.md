@@ -2,9 +2,11 @@
 
 `OptitekProject` is the monorepo for the **optitek** optics research toolkit and its production simulation application.
 
-Current stage: **Phase 4 complete** — the monorepo is published to [`yimencc/optitek`](https://github.com/yimencc/optitek) (`main`, `optitek-v0.2.0`, `prodsimu-v0.1.0`), CI/release workflows are active, and old environments/directories have been retired/archived.
+Current stage: **Phase 4 complete** — the monorepo is published to [`yimencc/optitek`](https://github.com/yimencc/optitek) (`main`, `optitek-v0.2.0`, `prodsimu-v0.1.0`); CI and both Release workflows succeeded, and old environments/directories have been retired/archived.
 
 Repository: **https://github.com/yimencc/optitek**
+
+Releases: [optitek-v0.2.0](https://github.com/yimencc/optitek/releases/tag/optitek-v0.2.0) · [prodsimu-v0.1.0](https://github.com/yimencc/optitek/releases/tag/prodsimu-v0.1.0)
 
 > The repository URL is unchanged from the old library repository; the root is
 > now the `OptitekProject` monorepo. To install the library from Git, pin the

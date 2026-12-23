@@ -52,6 +52,11 @@ compatible bundle (both distributions + constraints) for either tag.
 
 Repository: https://github.com/yimencc/optitek (`main` = monorepo).
 
+Releases:
+
+- https://github.com/yimencc/optitek/releases/tag/optitek-v0.2.0
+- https://github.com/yimencc/optitek/releases/tag/prodsimu-v0.1.0
+
 Git install for the library (pin tag + subdirectory):
 
 ```text
