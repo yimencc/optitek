@@ -12,7 +12,7 @@
 
 建议建立一个 **`OptitekProject` 单体仓库（monorepo）**，用 **uv workspace** 统一管理两个子项目。**两个子项目直接放在根目录下，不再使用 `packages/`、`apps/` 两层，也不在子项目内再套 `src/`**：
 
-- **`optitek/`**：库本身，保留原 `optitek` Git 历史；Python 包位于 `OptitekProject/optitek/optitek/`；独立打包、独立版本、可单独发布。
+- **`optitek-lib/`**：库本身（包名仍为 `optitek`），保留原 `optitek` Git 历史；Python 包位于 `OptitekProject/optitek-lib/optitek/`；独立打包、独立版本、可单独发布。
 - **`optitek-sim/`**：生产模拟应用（已确认选 D），Python 包位于 `OptitekProject/optitek-sim/prodsimu/`；只依赖 `optitek` 的公开 API，可单独构建 wheel 并做“干净环境安装验证”。
 - **环境一分为二、职责明确**：
   - **开发环境**：uv workspace，两个包 editable 安装，跑 pytest / 本地调试。
@@ -153,11 +153,11 @@ OptitekProject/
 │  ├─ migration-plan.md
 │  ├─ development-notes.md            # 由 optitek备忘.md 整理
 │  └─ roadmap.md                      # 由 todo.txt 整理
-├─ optitek/                           # 库子项目（原 optitek 仓库迁入，保留 Git 历史）
+├─ optitek-lib/                           # 库子项目（原 optitek 仓库迁入，保留 Git 历史）
 │  ├─ LICENSE
 │  ├─ README.md
 │  ├─ pyproject.toml
-│  ├─ optitek/                        # Python 包（浅布局，不套 src/）
+│  ├─ optitek-lib/                        # Python 包（浅布局，不套 src/）
 │  │  ├─ __init__.py                  # 暴露 __version__ = "0.2.0"
 │  │  └─ io.py
 │  └─ tests/
@@ -188,7 +188,7 @@ OptitekProject/
 
 | 选项 | 应用目录 | 优点 | 代价/注意 |
 |---|---|---|---|
-| A. `prodsimu` | `OptitekProject/prodsimu/` | 最短；与包名/命令一致，最省记忆；与库的 `optitek/optitek` 对称 | 子项目根与 Python 包同名（`prodsimu/prodsimu`）；在仓库根直接运行裸 `python` 时可能看到同名命名空间目录，正常用 uv/已安装环境不受影响 |
+| A. `prodsimu` | `OptitekProject/prodsimu/` | 最短；与包名/命令一致，最省记忆；与库 `optitek-lib/optitek` 的浅布局一致 | 子项目根与 Python 包同名（`prodsimu/prodsimu`）；在仓库根直接运行裸 `python` 时可能看到同名命名空间目录，正常用 uv/已安装环境不受影响 |
 | **B. `prodsimu-app`** | `OptitekProject/prodsimu-app/` | 目录名明确表示“应用”；目录与 Python 包分开 | 稍长；命令仍是 `prodsimu` |
 | **C. `prod-sim`** | `OptitekProject/prod-sim/` | 语义直白（production simulation）、短 | kebab-case，与命令 `prodsimu` 不一致 |
 | **D. `optitek-sim`（已选）** | `OptitekProject/optitek-sim/` | 与库名 `optitek` 强关联，一眼看出是 optitek 的模拟应用 | 弱化原 `ProSimu` 名称；命令仍为 `prodsimu` |
@@ -198,7 +198,7 @@ OptitekProject/
 说明：
 
 - 根 `pyproject.toml` **不发布任何包**（virtual workspace root，无 `[project]`）。原型已验证该模式在 uv 0.13.9 下可用。
-- 为满足“目录不要放太深”，**不采用 `src/` 布局**：库的 Python 包是 `OptitekProject/optitek/optitek/`，应用的 Python 包是 `OptitekProject/optitek-sim/prodsimu/`。这样从项目根到 Python 包只有两层，也比之前 `packages/optitek/src/optitek` 少两层。代价是直接 `import` 的隔离性弱于 src 布局；若以后更重视隔离，可再把库迁到 `src/`（会多一层），当前按浅布局执行。
+- 为满足“目录不要放太深”，**不采用 `src/` 布局**：库的 Python 包是 `OptitekProject/optitek-lib/optitek/`，应用的 Python 包是 `OptitekProject/optitek-sim/prodsimu/`。这样从项目根到 Python 包只有两层，也比之前 `packages/optitek/src/optitek` 少两层。代价是直接 `import` 的隔离性弱于 src 布局；若以后更重视隔离，可再把库迁到 `src/`（会多一层），当前按浅布局执行。
 - `optitek` 的 `pyproject.toml` 用 `[tool.setuptools] packages = ["optitek"]`；应用用 `packages = ["prodsimu"]`。`tests/` 不进 wheel。
 - 应用保留原 `main.py` 作为薄 shim；正式入口是 `python -m prodsimu` 和 console script `prodsimu`。
 - 不再需要每个子项目各自的环境目录；统一由根 workspace 管理。生产模拟仍是独立环境（见 2.4）。
@@ -319,7 +319,7 @@ constraint-dependencies = [
 | 版本 | `0.1.0`（与已发布旧代码冲突） | `optitek` 升为 **`0.2.0`**；`prodsimu` 为 `0.1.0` |
 | `requires-python` | `>=3.8` | `>=3.12,<3.14`（目标 3.13） |
 | `license` | `license = {text = "MIT"}`（弃用） | `license = "MIT"` + `license-files = ["LICENSE"]`（setuptools>=77；审查阶段已用 setuptools 84 离线构建 0.2.0 验证无警告） |
-| 包布局 | 扁平 `optitek/optitek/`，显式 `packages=["optitek"]` | **保持扁平浅布局**（不套 `src/`）：库 `OptitekProject/optitek/optitek/`；应用 `OptitekProject/optitek-sim/prodsimu/` |
+| 包布局 | 扁平 `optitek-lib/optitek/`，显式 `packages=["optitek"]` | **保持扁平浅布局**（不套 `src/`）：库 `OptitekProject/optitek-lib/optitek/`；应用 `OptitekProject/optitek-sim/prodsimu/` |
 | README | 极简 | 库 README 写清安装/依赖/版本；根 README 写套件结构 |
 | `__version__` | 无 | `__init__.py` 暴露 `__version__ = "0.2.0"`；测试/验收校验元数据与属性一致 |
 | 应用入口 | `main.py` 空脚本 | `prodsimu` 包 + `__main__.py` + console script；保留 `main.py` shim |
@@ -380,7 +380,7 @@ constraint-dependencies = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["optitek/tests", "optitek-sim/tests"]   # Phase 1 实际仅 optitek/tests；Phase 2 追加
+testpaths = ["optitek-lib/tests", "optitek-sim/tests"]   # Phase 1 实际仅 optitek-lib/tests；Phase 2 追加
 addopts = "-ra"
 ```
 
@@ -388,7 +388,7 @@ addopts = "-ra"
 - 如某些工具/CI 要求根是普通项目，可把根改成仅含元数据的 meta-package（`name="optitek-project"`, `version="0.0.0"`, 无源码），不影响 workspace；当前不必要。
 - **构建后端选择**：本方案示例沿用原项目的 `setuptools>=77`（兼容性最好，外部 `pip`/CI 都能构建）。原型为规避受限沙箱下的构建缓存问题，实际使用了 uv 自带的 `uv_build`（`requires = ["uv_build>=0.13.9,<0.14.0"]`，`build-backend = "uv_build"`）并成功构建；若你希望构建阶段尽量少联网、且能接受构建机带 uv 0.13.x，可改用 `uv_build`。两种后端都已实际构建成功，发布元数据（Requires-Dist / Requires-Python / License-Expression）正确；选择一种即可，不要混用。采用 setuptools 时，离线构建依赖 dev 组里的 setuptools 并加 `--no-build-isolation`（见 3.2）。
 
-### 4.2 `optitek/pyproject.toml`
+### 4.2 `optitek-lib/pyproject.toml`
 
 ```toml
 [build-system]
@@ -625,24 +625,24 @@ git clone "$backup\optitek-history.bundle" "$backup\bundle-verify"   # 验证备
   - `38be368` `Add 'optitek/' from commit 'f84e718...'`（subtree 合并；带原 4 提交 + 快照提交）
   - `1b4da27` `refactor(optitek): adopt shallow layout and workspace packaging`（文档归位、包元数据、测试）
   - 后续 `docs: record Phase 1 completion` 提交本记录并更新 `docs/migration-plan.md`。
-- **导入结果**：`optitek/optitek/io.py`、`optitek/pyproject.toml` 等位于 `OptitekProject/optitek/`；原 4 个提交 + 快照 `f84e718` 完整保留，无嵌套 `.git`；`optitek` 历史可通过 `git log -- optitek` 查看。
+- **导入结果**：`optitek-lib/optitek/io.py`、`optitek-lib/pyproject.toml` 等位于 `OptitekProject/optitek-lib/`；原 4 个提交 + 快照 `f84e718` 完整保留，无嵌套 `.git`；`optitek` 历史可通过 `git log -- optitek` 查看。
 - **文档整理**：
-  - `optitek/optitek备忘.md` → `docs/development-notes.md`（顶部加归档说明，指向新环境/迁移文档）；
-  - `optitek/todo.txt` → `docs/roadmap.md`（顶部加当前 0.2.0 状态）；
-  - `optitek/文件输出指令.md` 从当前树移除（快照历史与备份中仍保留）；
-  - 删除 `optitek/.gitignore`，统一使用根 `.gitignore`；根 `.gitignore` 覆盖 `.venv*`、`artifacts/`、`__pycache__/`、`*.egg-info/` 等，且不忽略 `uv.lock`。
+  - `optitek-lib/optitek备忘.md` → `docs/development-notes.md`（顶部加归档说明，指向新环境/迁移文档）；
+  - `optitek-lib/todo.txt` → `docs/roadmap.md`（顶部加当前 0.2.0 状态）；
+  - `optitek-lib/文件输出指令.md` 从当前树移除（快照历史与备份中仍保留）；
+  - 删除 `optitek-lib/.gitignore`，统一使用根 `.gitignore`；根 `.gitignore` 覆盖 `.venv*`、`artifacts/`、`__pycache__/`、`*.egg-info/` 等，且不忽略 `uv.lock`。
 - **库改造**：
-  - `optitek/pyproject.toml`：版本 **0.2.0**；`requires-python = ">=3.12,<3.14"`；`license = "MIT"` + `license-files`；直接依赖 `numpy>=2.2,<3`、`scikit-image>=0.25,<1`；setuptools 浅布局 `packages = ["optitek"]`；
-  - `optitek/optitek/__init__.py`：`__version__ = "0.2.0"`；
-  - `optitek/README.md` 更新；新增 `optitek/tests/test_io.py`（9 个测试，覆盖版本、6 个桩、导入、import 无副作用）；
+  - `optitek-lib/pyproject.toml`：版本 **0.2.0**；`requires-python = ">=3.12,<3.14"`；`license = "MIT"` + `license-files`；直接依赖 `numpy>=2.2,<3`、`scikit-image>=0.25,<1`；setuptools 浅布局 `packages = ["optitek"]`；
+  - `optitek-lib/optitek/__init__.py`：`__version__ = "0.2.0"`；
+  - `optitek-lib/README.md` 更新；新增 `optitek-lib/tests/test_io.py`（9 个测试，覆盖版本、6 个桩、导入、import 无副作用）；
   - 根 `pyproject.toml`：virtual workspace（Phase 1 仅 `members = ["optitek"]`；Phase 2 加 `optitek-sim`）、dev 组、迁移期 constraints、pytest 配置；
   - 新增 `scripts/use-env.ps1`、`run.ps1`、`bootstrap.ps1`、`build-wheels.ps1`；`verify-prod.ps1` 待 Phase 2/3。
 - **文档/配置**：根 `README.md`、`docs/architecture.md`、`docs/environments.md`、`.python-version`（3.13）、`LICENSE`；`docs/migration-plan.md` 随本记录更新。
 - **验证**（未创建新环境）：
-  - `pyproject.toml` / `optitek/pyproject.toml` 用 Python `tomllib` 解析通过；
+  - `pyproject.toml` / `optitek-lib/pyproject.toml` 用 Python `tomllib` 解析通过；
   - `py_compile` 通过（`io.py`、`__init__.py`、`test_io.py`）；
   - 用现有 `conda optitek` 的 Python + `PYTHONPATH=OptitekProject/optitek` 导入：版本 0.2.0，`__file__` 指向新仓库，6 个桩均在；
-  - 用现有 `envs\optics` 的 pytest + `envs\optitek` 的 numpy/scipy/skimage（PYTHONPATH 混合）跑 `optitek/tests`：**9 passed**。这不是完整 uv 3.13 环境验收，Phase 3 会重跑。
+  - 用现有 `envs\optics` 的 pytest + `envs\optitek` 的 numpy/scipy/skimage（PYTHONPATH 混合）跑 `optitek-lib/tests`：**9 passed**。这不是完整 uv 3.13 环境验收，Phase 3 会重跑。
   - 两次提交首次均因 H: 上旧 `.git/COMMIT_EDITMSG` 权限报错；删除该临时文件后重试成功（同 Phase 0）。Git 操作建议在华为云同步空闲时进行。
 - **（Phase 1 完成时）未执行**：`optitek-sim/` 应用、`uv.lock`/Python 3.13 环境、生产 wheel 验收、旧环境清理、远端推送/归档。`ProdSimuForOptitek` 与旧 `.venv_prod` 保持原样。**Phase 2 已于 2026-12-23 完成，见 5.3。**
 
@@ -656,7 +656,7 @@ git clone "$backup\optitek-history.bundle" "$backup\bundle-verify"   # 验证备
 - **测试与 fixture**：
   - `optitek-sim/tests/test_smoke.py`（5 个测试：版本、smoke、console script 声明、源码模式拒绝 `--verify-install`、stale fixture 形状）；
   - `optitek-sim/tests/fixtures/stale_optitek/`：最小旧式 `optitek 0.1.0`（无 `__version__`、无 io API、无运行时依赖），供 Phase 3 `-StaleCheck` 使用，不进入 wheel。
-- **workspace 更新**：根 `pyproject.toml` 的 `members = ["optitek", "optitek-sim"]`、`testpaths = ["optitek/tests", "optitek-sim/tests"]`；根 README、`docs/architecture.md`、`docs/environments.md` 更新到 Phase 2 状态。
+- **workspace 更新**：根 `pyproject.toml` 的 `members = ["optitek", "optitek-sim"]`、`testpaths = ["optitek-lib/tests", "optitek-sim/tests"]`；根 README、`docs/architecture.md`、`docs/environments.md` 更新到 Phase 2 状态。
 - **提交**：`0bacdbd` `feat(optitek-sim): add production simulation application`（15 files, +430/-15）；后续 `docs: record Phase 2 completion` 提交本记录与 `docs/migration-plan.md`。
 - **验证（未创建新环境）**：
   - 4 个相关 `pyproject.toml`（根、库、应用、stale fixture）均通过 `tomllib` 解析；
@@ -670,9 +670,9 @@ git clone "$backup\optitek-history.bundle" "$backup\bundle-verify"   # 验证备
 
 - **Python 3.13**：`uv python install 3.13` → CPython **3.13.18**（uv-managed，位于 `C:\Users\chenc\AppData\Roaming\uv\python\`）。
 - **开发环境**：`C:\Users\chenc\envs\optitek-project`（Python 3.13.18）；`uv sync --all-packages` 解析 19 个包，耗时约 4m53s（首次下载 numpy/scipy/scikit-image 等）；19 个包全部符合镜像/约束，其中 `numpy 2.2.6`、`scipy 1.15.3`、`scikit-image 0.25.2`、`pillow 12.3.0` 等与迁移约束一致。
-- **锁文件**：`uv.lock`（41,038 字节，SHA256 `205B3B16680DFA3D0939AA1F249F7146FCFCFE22CE9C3F91957B6E52C8CA5869`），包含 `imageio/lazy-loader/networkx/numpy/packaging/pillow/scikit-image/scipy/tifffile` 的约束版本与 dev 组（pytest/build/setuptools）；待随 Phase 3 提交。
+- **锁文件**：`uv.lock`（最终 41,046 字节，SHA256 `2334C863F0FCCA28871DF512173065C8358AD725CD410738D0A68CB5A366D382`；库目录改名后已重新生成并更新 editable 路径），包含 `imageio/lazy-loader/networkx/numpy/packaging/pillow/scikit-image/scipy/tifffile` 的约束版本与 dev 组（pytest/build/setuptools）；已提交。
 - **测试**：`scripts\run.ps1 pytest -q` → **14 passed**（库 9 + 应用 5）。
-  - 首次 `bootstrap.ps1` 出现 1 个失败：应用 smoke 子进程从仓库根运行时，`optitek/` 子项目目录作为命名空间包遮住了 editable 库，导致 `optitek.__version__` 缺失；已把测试子进程的 cwd 改为 `optitek-sim/`，并在 README/docs 写明 editable-dev 注意点。生产 wheel 环境不受影响。
+  - 首次 `bootstrap.ps1` 出现 1 个失败：应用 smoke 子进程从仓库根运行时，当时的 `optitek/` 子项目目录作为命名空间包遮住了 editable 库，导致 `optitek.__version__` 缺失；先把测试子进程 cwd 改为 `optitek-sim/`，随后把库子项目目录重命名为 `optitek-lib/` 彻底消除冲突（见下）。生产 wheel 环境不受影响。
   - 另外，未设置 `UV_PROJECT_ENVIRONMENT` 的裸 `uv run prodsimu` 曾在仓库内创建 `.venv`；已删除，并改用 `scripts\run.ps1` / `use-env.ps1`。
 - **构建**：`scripts\build-wheels.ps1` 需要显式 `--python <dev env>`（否则 `uv build --no-build-isolation` 未命中 dev 环境的 setuptools）；已修正脚本。产物：`optitek-0.2.0-py3-none-any.whl`（2,945B）、`prodsimu-0.1.0-py3-none-any.whl`（4,868B）、对应 sdist、`constraints.txt`（646B）。
 - **wheel 元数据**：
@@ -686,6 +686,7 @@ git clone "$backup\optitek-history.bundle" "$backup\bundle-verify"   # 验证备
   - 完整日志 `artifacts\verify-prod.log`。
 - **未执行 / 保持原样**：Phase 4 的 CI/发布、旧环境清理、旧仓库归档、远端推送均未做。旧 conda `optitek`、旧 `.venv_prod`、坏 `optitek\venv` 均未动；`ProdSimuForOptitek` 未动；根仓库仍无远端。
 - **提交**：`6e5613a` `feat(phase3): lock workspace and add production verification`（8 files, +512/-14；含 `uv.lock`、`scripts\verify-prod.ps1`、`build-wheels.ps1` 修正、测试 cwd 修正、README/docs 更新）；后续 `docs: record Phase 3 completion` 提交本记录与 `docs/migration-plan.md`。
+- **Phase 3 结构修正（命名空间冲突）**：`git mv optitek optitek-lib`，包名/版本/历史不变；根 `pyproject.toml` 的 `members`、`testpaths`、`uv.lock` 中的 editable 路径同步更新；`uv lock` 重新生成（19 packages）；实测仓库根 `python -c "import optitek"` 与 `python -m prodsimu` 均正常、14 tests passed、`verify-prod.ps1 -Recreate -StaleCheck` 仍退出 0。提交：`7c7c259` `refactor(phase3): rename library subproject to optitek-lib`（13 files, +19/-22）。Phase 1/2 记录中的路径已按最终布局写成 `optitek-lib/`；历史提交 `38be368` 的消息仍是 `Add 'optitek/'`，由 `7c7c259` 完成重命名。
 
 ### Phase 1：建立根仓库并导入 `optitek` 历史
 
@@ -721,7 +722,7 @@ git rm .\optitek\文件输出指令.md
 # git mv .\optitek\文件输出指令.md .\docs\notes\file-output-instructions.md
 git rm .\optitek\.gitignore   # 统一用根 .gitignore；如库内有特殊规则请合并
 
-# 说明：原库已是浅布局（optitek/optitek/），无需再移动包目录。
+# 说明：原库已是浅布局（optitek-lib/optitek/），无需再移动包目录。
 # 更新 pyproject / README / 测试（按第 4 节）
 git add -A
 git commit -m "refactor(optitek): adopt shallow layout and workspace packaging"
@@ -777,7 +778,7 @@ uv pip install --python $py `
 - **负向测试**：`verify-prod.ps1 -StaleCheck`（或手工在临时 venv 放入旧 `.venv_prod` 的 `optitek` 包，再装新 `prodsimu`）必须失败；原型已以 0.1.0 旧代码验证会失败（见附录 B）。
 - 记录 `uv run pytest`、构建、安装、验收的输出到 `artifacts\reports\`（可选）。
 
-**结果**：Phase 3 已按上述验收标准完成，实际执行使用 `scripts\bootstrap.ps1`、`scripts\build-wheels.ps1`、`scripts\verify-prod.ps1 -Recreate -StaleCheck`；成功退出码 0，证据与偏差记录见 5.4。生产验收在 `artifacts/` 中性目录运行 CLI，避免仓库根目录的 `optitek/` 命名空间干扰。
+**结果**：Phase 3 已按上述验收标准完成，实际执行使用 `scripts\bootstrap.ps1`、`scripts\build-wheels.ps1`、`scripts\verify-prod.ps1 -Recreate -StaleCheck`；成功退出码 0，证据与偏差记录见 5.4。生产验收在 `artifacts/` 中性目录运行 CLI；库子项目目录已改名为 `optitek-lib/`，根目录不再有 `optitek/` 命名空间冲突。
 
 ### Phase 4：CI、发布与清理
 
@@ -822,7 +823,7 @@ uv pip install --python $py `
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| uv 虚拟 workspace、root dev group、pytest 配置 | 已验证 | 根 `pyproject.toml` 解析通过；`uv sync --all-packages` 解析 19 个包；`uv run pytest` 14 passed |
+| uv 虚拟 workspace、root dev group、pytest 配置 | 已验证 | 根 `pyproject.toml` 解析通过；`uv sync --all-packages` 解析 19 个包；`uv run pytest` 14 passed；根下库目录为 `optitek-lib/` |
 | CPython 3.13.18 + 外部开发环境 | 已验证 | dev env `C:\Users\chenc\envs\optitek-project`；uv-managed CPython 3.13.18 |
 | 两个 wheel 构建（浅布局、setuptools、PEP 639） | 已验证 | `scripts\build-wheels.ps1`；`optitek 0.2.0` + `prodsimu 0.1.0` wheel/sdist；元数据见 5.4 |
 | 干净生产 venv 安装（wheel + constraints） | 已验证 | prod env `C:\Users\chenc\envs\optitek-prod-sim`；11 个包；`--verify-install` 通过；版本与 lock 一致 |
@@ -832,10 +833,10 @@ uv pip install --python $py `
 | `prodsimu --verify-install` 通过（wheel） | 已验证 | 两包均从 prod venv `site-packages` 加载；非 editable；元数据版本一致 |
 | 旧 0.1.0 被拒绝 | 已验证 | 真实旧包与 Phase 3 stale fixture 均失败；`artifacts\stale-check.log` |
 | 完整 `uv sync --all-packages` + pytest | 已验证 | Python 3.13.18；14 passed（详见 5.4） |
-| 浅布局（根下 `optitek/` 与 `optitek-sim/`） | 已验证 | 库/应用包均在子项目根下；构建、安装、验收通过 |
+| 浅布局（根下 `optitek-lib/` 与 `optitek-sim/`） | 已验证 | 库/应用包均在子项目根下；构建、安装、验收通过；库目录改名后消除根命名空间冲突 |
 | Python 3.13 + 现有版本 constraints | 已验证 | numpy 2.2.6 / scipy 1.15.3 / scikit-image 0.25.2 / pillow 12.3.0 等与实际环境、lock、prod 一致 |
-| `uv.lock` | 已生成（待 Phase 3 提交） | 41,038 字节；SHA256 `205B3B...5869`；约束与 dev 组在 lock 中 |
-| editable-dev 命名空间注意点 | 已知并规避 | 仓库根的 `optitek/` 子项目目录可能遮住 editable 库；应用测试从 `optitek-sim/` 运行；生产验收从 `artifacts/` 运行 |
+| `uv.lock` | 已生成并提交 | 41,046 字节；SHA256 `2334C8...D382`；约束与 dev 组在 lock 中；editable 指向 `optitek-lib` / `optitek-sim` |
+| editable-dev 命名空间冲突 | 已消除 | 库子项目目录改名为 `optitek-lib/`（包名仍 `optitek`）；根 `python -c "import optitek"`、`python -m prodsimu` 均正常；生产验收仍从 `artifacts/` 中性目录运行 |
 
 ---
 
@@ -881,7 +882,7 @@ uv pip install --python $py `
 | 应用目录 | **D：`optitek-sim/`**；Python 包名/命令/import 名仍为 `prodsimu` |
 | Python | **3.13**（`.python-version = 3.13`；兼容范围 `>=3.12,<3.14`） |
 | 环境 | 外部环境（已创建）：开发 `C:\Users\chenc\envs\optitek-project`；生产模拟 `C:\Users\chenc\envs\optitek-prod-sim` |
-| 布局 | 浅布局：`OptitekProject/optitek/optitek/`、`OptitekProject/optitek-sim/prodsimu/`；不设 `packages/`、`apps/`、`src/` |
+| 布局 | 浅布局：`OptitekProject/optitek-lib/optitek/`、`OptitekProject/optitek-sim/prodsimu/`；不设 `packages/`、`apps/`、`src/` |
 | 依赖策略 | 迁移期保留现有版本（uv constraints + lock）；生产用 lock 导出的 constraints |
 | Git | `git subtree` 保留 `optitek` 历史；旧仓库归档 |
 | 发布/CI 默认 | 先 GitHub Release；先 Windows-only CI；`main` 保护 + tag 权限 |
@@ -892,8 +893,8 @@ uv pip install --python $py `
 - Phase 0 已完成：本地备份、快照提交、bundle 验证、试克隆验证，结果见 5.1。
 - Phase 1 已完成：`OptitekProject` 根仓库建立（`a0b4cd6` → `38be368` → `1b4da27`），`optitek` 历史与快照完整导入；文档归位；库 0.2.0 浅布局元数据、README、9 个测试就绪；根文档/脚本/`.python-version` 就绪。详见 5.2。
 - Phase 2 已完成：`optitek-sim/` 应用接入（`prodsimu` 0.1.0、CLI、`main.py` shim、5 个测试、stale fixture）；根 workspace members/testpaths 更新。详见 5.3。
-- Phase 3 已完成：Python 3.13.18 外部 dev/prod 环境；`uv.lock`（41,038B）；`uv sync` 19 包；14 tests passed；`scripts\verify-prod.ps1` 加入并执行 `-Recreate -StaleCheck`（退出 0）；干净 prod venv 安装 11 包，`--verify-install` 通过；旧式 0.1.0 被拒绝。详见 5.4。
-- Phase 3 代码/锁/脚本/README/docs 已提交为 `6e5613a`；本记录与 `docs/migration-plan.md` 随 `docs: record Phase 3 completion` 提交；根仓库仍无远端、未推送。
+- Phase 3 已完成：Python 3.13.18 外部 dev/prod 环境；`uv.lock`（41,046B）；`uv sync` 19 包；14 tests passed；`scripts\verify-prod.ps1` 加入并执行 `-Recreate -StaleCheck`（退出 0）；干净 prod venv 安装 11 包，`--verify-install` 通过；旧式 0.1.0 被拒绝；库目录重命名为 `optitek-lib/` 后重新验证全部通过。详见 5.4。
+- Phase 3 代码/锁/脚本/README/docs 已提交为 `6e5613a`，库目录重命名提交为 `7c7c259`；本记录与 `docs/migration-plan.md` 随 `docs: record Phase 3 completion` 提交；根仓库仍无远端、未推送。
 - 未清理旧环境；`ProdSimuForOptitek`、旧 `.venv_prod`、坏 `optitek\venv`、旧 conda `optitek` 保持原样；原 `optitek` 仓库停在快照 `f84e718`（clean，ahead 1，未推送）。
 
 ### 8.3 下一步（待确认）
@@ -924,14 +925,14 @@ uv pip install --python $py `
 
 ## 附录 B：原型验证记录
 
-原型位于 `C:\Users\chenc\Documents\deepseek-harness\default-workspace\prototype`（会话工作区，不随方案交付到 H:）；原型采用旧的 `packages/`、`apps/` + `src/` 布局（应用目录为 `apps/prodsimu`）。正式方案按你的要求压平为根下 `optitek/` 与 `optitek-sim/`（应用目录已选 D；不套 `src/`）；包名/命令仍为 `prodsimu`。验证结果：
+原型位于 `C:\Users\chenc\Documents\deepseek-harness\default-workspace\prototype`（会话工作区，不随方案交付到 H:）；原型采用旧的 `packages/`、`apps/` + `src/` 布局（应用目录为 `apps/prodsimu`）。正式方案按你的要求压平为根下 `optitek-lib/` 与 `optitek-sim/`（应用目录已选 D；库目录为消除命名空间冲突改为 `optitek-lib`；不套 `src/`）；包名/命令仍为 `optitek` / `prodsimu`。验证结果：
 
 - `uv sync` 结构/锁：原型 root virtual workspace、`members = ["packages/*", "apps/*"]`、root dev group、`.python-version 3.12`；uv 下载 CPython 3.12.16；生成 `uv.lock`。正式方案 members 改为 `["optitek", "optitek-sim"]`。
 - 构建：`uv build --all-packages --no-build-isolation --python <conda 3.10.22> --out-dir _proto-dist` 成功；生成 `optitek-0.1.0`、`prodsimu-0.1.0` 的 wheel + sdist。原型后端为 `uv_build`；当前 `optitek` 源树的旧式 `setuptools` 构建也验证成功（仅有 `license` 弃用警告）；审查阶段用 setuptools 84 + 新 pyproject 离线构建出 `optitek-0.2.0`，元数据正确且无弃用警告。
 - 元数据：`optitek` wheel 的 `Requires-Dist: numpy>=2.0,<3`、`scikit-image>=0.25,<1`；`prodsimu` wheel 的 `Requires-Dist: optitek>=0.1.0`（无路径源）。
 - 安装：把两个 wheel 离线安装到基于 conda Python 的本地 venv；`python -m prodsimu` 输出 `SMOKE OK`；`python -m prodsimu --verify-install` 输出 `INSTALL VERIFIED`；`optitek.__file__` 位于该 venv 的 `site-packages`。
 - 旧版拒绝：把旧 `.venv_prod` 的 67 字节 `optitek` 放入测试 venv 后，`python -m prodsimu` 与 `--verify-install` 均失败，提示缺少 `load_tif` 等 API 与 `__version__`。
-- 浅布局验证（修订后新增）：在临时 `OptitekProject/` 中按 `optitek/optitek/`、`prodsimu/prodsimu/`（临时应用目录；正式应用目录为 `optitek-sim/`）放置实际源文件与 CLI，用 setuptools 构建出 `optitek-0.2.0`、`prodsimu-0.1.0` wheel；安装到本地 venv 后 `prodsimu --verify-install` 通过，`Requires-Dist` 为 `optitek>=0.2.0,<0.3` 与 `numpy>=2.2,<3`、`scikit-image>=0.25,<1`。使用本地现有解释器做离线构建；3.13 + `uv sync` 运行待正式验收。
+- 浅布局验证（修订后新增）：在临时 `OptitekProject/` 中按 `optitek-lib/optitek/`、`prodsimu/prodsimu/`（临时应用目录；正式应用目录为 `optitek-sim/`）放置实际源文件与 CLI，用 setuptools 构建出 `optitek-0.2.0`、`prodsimu-0.1.0` wheel；安装到本地 venv 后 `prodsimu --verify-install` 通过，`Requires-Dist` 为 `optitek>=0.2.0,<0.3` 与 `numpy>=2.2,<3`、`scikit-image>=0.25,<1`。使用本地现有解释器做离线构建；3.13 + `uv sync` 运行待正式验收。
 - 独立审查（同一会话内，只读验证，旧布局）：完整模拟了“脏工作树快照 → bundle → 根仓库 → subtree → src/docs 移动 → 试克隆”，保留 4 个原提交 + 快照 + merge；验证了 `uv export` 约束导出与 `--constraint` 安装、外部 `UV_PROJECT_ENVIRONMENT`、`UV_PYTHON` 覆盖、workspace `constraint-dependencies` 与 setuptools 0.2.0 离线构建。浅布局的构建/安装已另行验证（上一条）；正式 3.13 + `uv sync` 运行仍待验收。
 - 未完成：完整 `uv sync --all-packages`（PyPI 慢）、3.13 目标验收、constraints 锁定后的 `uv.lock`；正式落地按 6.1 重跑。
 
