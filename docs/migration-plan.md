@@ -674,7 +674,7 @@ git clone "$backup\optitek-history.bundle" "$backup\bundle-verify"   # 验证备
 - **测试**：`scripts\run.ps1 pytest -q` → **14 passed**（库 9 + 应用 5）。
   - 首次 `bootstrap.ps1` 出现 1 个失败：应用 smoke 子进程从仓库根运行时，当时的 `optitek/` 子项目目录作为命名空间包遮住了 editable 库，导致 `optitek.__version__` 缺失；先把测试子进程 cwd 改为 `optitek-sim/`，随后把库子项目目录重命名为 `optitek-lib/` 彻底消除冲突（见下）。生产 wheel 环境不受影响。
   - 另外，未设置 `UV_PROJECT_ENVIRONMENT` 的裸 `uv run prodsimu` 曾在仓库内创建 `.venv`；已删除，并改用 `scripts\run.ps1` / `use-env.ps1`。
-- **构建**：`scripts\build-wheels.ps1` 需要显式 `--python <dev env>`（否则 `uv build --no-build-isolation` 未命中 dev 环境的 setuptools）；已修正脚本。产物：`optitek-0.2.0-py3-none-any.whl`（2,945B）、`prodsimu-0.1.0-py3-none-any.whl`（4,868B）、对应 sdist、`constraints.txt`（646B）。
+- **构建**：`scripts\build-wheels.ps1` 需要显式 `--python <dev env>`（否则 `uv build --no-build-isolation` 未命中 dev 环境的 setuptools）；已修正脚本。产物：`optitek-0.2.0-py3-none-any.whl`（2,945B）、`prodsimu-0.1.0-py3-none-any.whl`（5,100B）、对应 sdist、`constraints.txt`（646B）。
 - **wheel 元数据**：
   - `optitek`：`License-Expression: MIT`、`Requires-Python: <3.14,>=3.12`、`Requires-Dist: numpy<3,>=2.2`、`scikit-image<1,>=0.25`；
   - `prodsimu`：`Requires-Python: <3.14,>=3.12`、`Requires-Dist: optitek<0.3,>=0.2.0`（无路径/editable 源）。
