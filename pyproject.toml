@@ -1,0 +1,31 @@
+# OptitekProject workspace root.
+# This is a virtual project: nothing is published from here.
+#
+# Phase 1: only the library is in the workspace.
+# Phase 2 will add "optitek-sim" to members and "optitek-sim/tests" to testpaths.
+
+[tool.uv.workspace]
+members = ["optitek"]
+
+[dependency-groups]
+dev = ["pytest>=9,<10", "build>=1.5,<2", "setuptools>=77,<85"]
+
+# Migration lock: keep the dependency versions validated in the old environment.
+# These constraints affect workspace resolution only; they are not published in
+# optitek's Requires-Dist metadata.
+[tool.uv]
+constraint-dependencies = [
+  "numpy==2.2.6",
+  "scipy==1.15.3",
+  "scikit-image==0.25.2",
+  "pillow==12.3.0",
+  "tifffile==2025.5.10",
+  "imageio==2.38.0",
+  "networkx==3.4.2",
+  "lazy-loader==0.6",
+  "packaging==26.3",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["optitek/tests"]
+addopts = "-ra"
