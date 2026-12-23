@@ -1,3 +1,13 @@
+> **归档说明（2026-12-16，Phase 1 整理）**
+>
+> 本文是 `optitek` 早期创建、开发、构建与部署的备忘，保留作历史参考。
+> 其中的环境做法（`venv_dev` / `venv_prod`、直接从 GitHub 安装、conda 激活等）已被
+> `OptitekProject` 的 uv workspace + 外部环境方案取代；当前环境与流程以
+> [`docs/environments.md`](environments.md)、[`docs/migration-plan.md`](migration-plan.md)
+> 和根 `README.md` 为准。
+
+---
+
 # optitek 项目开发与部署完整备忘文档
 
 本文档记录了从零开始创建、开发、构建和安装 `optitek` Python 库的完整流程，适用于个人研究项目的日常开发与生产环境模拟。

@@ -63,7 +63,7 @@ OptitekProject/
 
 ## Current status
 
-- Phase 1: root repository, `optitek` imported with history, docs and scripts prepared. No app, no new environment, no cleanup yet.
+- Phase 1: **complete** — root repository, `optitek` imported with history, docs and scripts prepared. No app, no new environment, no cleanup yet.
 - Phase 2: add `optitek-sim/`, wire workspace members, add app package/CLI/tests and stale fixture.
 - Phase 3: Python 3.13 external environment, `uv sync`, pytest, wheels, production verification.
 - Phase 4: CI/release, archive old repository, retire old environments.

@@ -2,7 +2,7 @@
 
 `OptitekProject` is the monorepo for the **optitek** optics research toolkit and its production simulation application.
 
-Current stage: **Phase 1** — the `optitek` library has been imported with its Git history; the application (`optitek-sim/`) and the Python 3.13 environment will be added in later phases.
+Current stage: **Phase 1 complete** — the `optitek` library has been imported with its Git history, docs and packaging are in place. Next: **Phase 2** (add `optitek-sim/`); the Python 3.13 environment is created in Phase 3.
 
 ## Repository layout (current)
 
@@ -62,7 +62,7 @@ See [docs/environments.md](docs/environments.md) for the full environment policy
 .\scripts\build-wheels.ps1
 ```
 
-Phase 1 does **not** create the new Python environment yet; these commands are prepared for Phase 3. The existing conda `optitek` environment and `.venv_prod` are left untouched until acceptance.
+The new Python environment has **not** been created yet; these commands are prepared for Phase 3. The existing conda `optitek` environment and `.venv_prod` are left untouched until acceptance.
 
 ## Library status
 

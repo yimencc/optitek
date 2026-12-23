@@ -2,7 +2,7 @@
 
 ## Status
 
-Phase 1 does **not** create or modify environments. The new Python 3.13 environment is created in Phase 3. The old conda `optitek` environment and the old `.venv_prod` remain untouched until production acceptance passes.
+Phase 1 is complete and did **not** create or modify environments. The new Python 3.13 environment is created in Phase 3. The old conda `optitek` environment and the old `.venv_prod` remain untouched until production acceptance passes.
 
 ## Target baseline
 
